@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Board Tests</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 24px;
+      }
+      .ok {
+        color: #34d399;
+      }
+      .fail {
+        color: #f87171;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Puzzle Board Tests</h1>
+    <ul id="results"></ul>
+    <script type="module">
+      import { runBoardTests } from "./board.test.js";
+
+      const results = runBoardTests();
+      const ul = document.getElementById("results");
+      let failCount = 0;
+      for (const r of results) {
+        const li = document.createElement("li");
+        if (r.ok) {
+          li.className = "ok";
+          li.textContent = `PASS ${r.name}`;
+        } else {
+          li.className = "fail";
+          li.textContent = `FAIL ${r.name}: ${r.error}`;
+          failCount += 1;
+        }
+        ul.appendChild(li);
+      }
+      console.log(results);
+      if (failCount === 0) {
+        document.body.insertAdjacentHTML("beforeend", "<p class='ok'>All tests passed.</p>");
+      } else {
+        document.body.insertAdjacentHTML(
+          "beforeend",
+          `<p class='fail'>${failCount} test(s) failed.</p>`,
+        );
+      }
+    </script>
+  </body>
+  </html>

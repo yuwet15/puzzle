@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#121218" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Puzzle6x6" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+    <title>Puzzle 6x6 Triplets</title>
+    <style>
+      body {
+        margin: 0;
+        background: #121218;
+        color: #f3f4f6;
+        font-family: Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        overscroll-behavior: none;
+      }
+      .app {
+        text-align: center;
+        width: min(100vw, 560px);
+        padding: 10px 10px 14px;
+        box-sizing: border-box;
+      }
+      .controls {
+        margin-bottom: 12px;
+        padding: 10px;
+        border: 1px solid #2b2f3a;
+        border-radius: 10px;
+        background: rgba(17, 24, 39, 0.55);
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .controls label {
+        font-size: 12px;
+        color: #cbd5e1;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .controls input,
+      .controls select,
+      .controls button {
+        background: #111827;
+        color: #e5e7eb;
+        border: 1px solid #374151;
+        border-radius: 6px;
+        padding: 4px 6px;
+        font-size: 12px;
+      }
+      .controls button {
+        cursor: pointer;
+      }
+      .install-btn {
+        background: linear-gradient(90deg, #16a34a, #059669);
+        color: #ecfdf5;
+        font-weight: 700;
+        border-color: #047857;
+      }
+      canvas {
+        border: 1px solid #2b2f3a;
+        background: #1a1f2c;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        transition: transform 220ms ease;
+        touch-action: none;
+      }
+      .topbar {
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+      }
+      .steps-pill {
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #2563eb, #7c3aed);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: 0.3px;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.4);
+      }
+      .hud {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #9ca3af;
+      }
+      .statusbar {
+        margin-top: 8px;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .badge {
+        border: 1px solid #334155;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        color: #cbd5e1;
+        background: rgba(30, 41, 59, 0.45);
+      }
+      .badge.ok {
+        border-color: #059669;
+        color: #d1fae5;
+      }
+      .badge.warn {
+        border-color: #f59e0b;
+        color: #fef3c7;
+      }
+      body.theme-light {
+        background: #e5e7eb;
+        color: #111827;
+      }
+      body.theme-light .hud {
+        color: #4b5563;
+      }
+      body.theme-light .controls {
+        background: rgba(255, 255, 255, 0.7);
+        border-color: #9ca3af;
+      }
+      body.theme-light .controls label {
+        color: #111827;
+      }
+      body.theme-light .controls input,
+      body.theme-light .controls select,
+      body.theme-light .controls button {
+        background: #f9fafb;
+        color: #111827;
+        border-color: #9ca3af;
+      }
+      body.theme-light .badge {
+        border-color: #94a3b8;
+        color: #334155;
+        background: rgba(255, 255, 255, 0.65);
+      }
+      body.theme-neon {
+        background: radial-gradient(circle at top, #1e1b4b, #020617 70%);
+      }
+      @media (max-width: 640px) {
+        .controls {
+          gap: 10px;
+          padding: 12px;
+        }
+        .controls label {
+          font-size: 13px;
+        }
+        .controls input,
+        .controls select,
+        .controls button {
+          min-height: 40px;
+          font-size: 14px;
+          padding: 6px 8px;
+        }
+        .steps-pill {
+          font-size: 22px;
+          width: 100%;
+        }
+        canvas {
+          width: min(94vw, 480px);
+          height: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="controls" id="controls">
+        <label>Seed <input id="seedInput" type="number" step="1" /></label>
+        <label>Zoom <input id="zoomInput" type="number" min="0.7" max="1.6" step="0.1" /></label>
+        <label>Speed <input id="speedInput" type="number" min="0.5" max="2.5" step="0.1" /></label>
+        <label>
+          Theme
+          <select id="themeInput">
+            <option value="dark">dark</option>
+            <option value="light">light</option>
+            <option value="neon">neon</option>
+          </select>
+        </label>
+        <button id="applyViewBtn" type="button">Apply + Restart</button>
+        <button id="installBtn" class="install-btn" type="button" hidden>Install app</button>
+      </div>
+      <div class="topbar">
+        <div class="steps-pill" id="stepsPill">Steps: 0</div>
+      </div>
+      <canvas id="game" width="480" height="480"></canvas>
+      <div class="hud" id="hud">Swipe to swap. Swipe out from edge tiles to discard.</div>
+      <div class="statusbar">
+        <div class="badge" id="networkBadge">Network: online</div>
+        <div class="badge" id="offlineBadge">Offline cache: pending</div>
+      </div>
+      <div class="hud" id="config"></div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+  </html>
