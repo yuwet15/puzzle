@@ -22,6 +22,7 @@ export class Game {
     this.animations = [];
     this.state = "idle";
     this.steps = 0;
+    this.generatedLevel5Count = 0;
     this.drag = { from: null };
     this.swipeHint = "";
     this.swipeHintUntil = 0;
@@ -58,7 +59,8 @@ export class Game {
 
     const merges = buildMerges(matches, this.grid);
     this.scheduleMergeAnimations(merges);
-    applyMerges(this.grid, merges);
+    const mergeStats = applyMerges(this.grid, merges);
+    this.generatedLevel5Count += mergeStats.generatedLevel5;
 
     const falls = computeGravity(this.grid);
     this.animOverlay.beforeGravityGrid = cloneGrid(this.grid);

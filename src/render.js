@@ -19,19 +19,7 @@ function drawRoundedRect(ctx, x, y, w, h, radius) {
   ctx.closePath();
 }
 
-function drawCell(ctx, r, c, cell, alpha = 1, scale = 1, yOffset = 0) {
-  if (!cell) return;
-  const { x, y } = tileToPx(r, c);
-  const size = TILE_SIZE - 10;
-  const cx = x + TILE_SIZE / 2;
-  const cy = y + TILE_SIZE / 2 + yOffset;
-  const w = size * scale;
-  const h = size * scale;
-  const left = cx - w / 2;
-  const top = cy - h / 2;
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
+function drawCellFallback(ctx, left, top, w, h, cell, cx, cy) {
   drawRoundedRect(ctx, left, top, w, h, 10);
   ctx.fillStyle = TYPE_COLORS[cell.type];
   ctx.fill();
@@ -46,6 +34,31 @@ function drawCell(ctx, r, c, cell, alpha = 1, scale = 1, yOffset = 0) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(`L${cell.level}`, cx, cy);
+}
+
+function drawCell(ctx, spriteStore, r, c, cell, alpha = 1, scale = 1, yOffset = 0) {
+  if (!cell) return;
+  const { x, y } = tileToPx(r, c);
+  const size = TILE_SIZE - 10;
+  const cx = x + TILE_SIZE / 2;
+  const cy = y + TILE_SIZE / 2 + yOffset;
+  const w = size * scale;
+  const h = size * scale;
+  const left = cx - w / 2;
+  const top = cy - h / 2;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const sprite = spriteStore?.getSprite(cell.type, cell.level);
+  if (sprite) {
+    drawRoundedRect(ctx, left, top, w, h, 10);
+    ctx.save();
+    ctx.clip();
+    ctx.drawImage(sprite, left, top, w, h);
+    ctx.restore();
+  } else {
+    drawCellFallback(ctx, left, top, w, h, cell, cx, cy);
+  }
   ctx.restore();
 }
 
@@ -59,7 +72,7 @@ export function cellFromCanvasPoint(x, y) {
   return { r, c };
 }
 
-export function render(ctx, game) {
+export function render(ctx, game, spriteStore = null) {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
   const fallDestinations = new Set();
@@ -87,7 +100,7 @@ export function render(ctx, game) {
         continue;
       }
       const cell = game.grid[r][c];
-      drawCell(ctx, r, c, cell, 1, 1, 0);
+      drawCell(ctx, spriteStore, r, c, cell, 1, 1, 0);
     }
   }
 
@@ -107,7 +120,7 @@ export function render(ctx, game) {
         // Draw merge pieces traveling toward the center tile.
         ctx.save();
         ctx.translate(xShift, yOffset);
-        drawCell(ctx, pos.r, pos.c, cell, 1 - k, 1 - 0.35 * k, 0);
+        drawCell(ctx, spriteStore, pos.r, pos.c, cell, 1 - k, 1 - 0.35 * k, 0);
         ctx.restore();
       }
     } else if (animation.kind === "fall") {
@@ -117,7 +130,7 @@ export function render(ctx, game) {
       const cell = game.animOverlay.beforeGravityGrid[from.r][from.c];
       if (!cell) continue;
       const yOffset = (to.r - from.r) * TILE_SIZE * k;
-      drawCell(ctx, from.r, from.c, cell, 1, 1, yOffset);
+      drawCell(ctx, spriteStore, from.r, from.c, cell, 1, 1, yOffset);
     } else if (animation.kind === "spawn") {
       const k = easeOutBounce(t);
       const to = animation.to;
@@ -125,7 +138,7 @@ export function render(ctx, game) {
       if (!cell) continue;
       const deltaRows = to.r - animation.fromRow;
       const yOffset = -deltaRows * TILE_SIZE * (1 - k);
-      drawCell(ctx, to.r, to.c, cell, Math.min(1, 0.25 + 0.75 * k), 1, yOffset);
+      drawCell(ctx, spriteStore, to.r, to.c, cell, Math.min(1, 0.25 + 0.75 * k), 1, yOffset);
     }
   }
 

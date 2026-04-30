@@ -85,6 +85,7 @@ export function buildMerges(matches, grid) {
 
 export function applyMerges(grid, merges) {
   const toDelete = new Set();
+  let generatedLevel5 = 0;
 
   for (const merge of merges) {
     for (const cell of merge.cells) {
@@ -99,11 +100,17 @@ export function applyMerges(grid, merges) {
 
   for (const merge of merges) {
     const { r, c } = merge.spawn;
+    const level = Math.min(merge.level, MAX_LEVEL);
     grid[r][c] = {
       type: merge.type,
-      level: Math.min(merge.level, MAX_LEVEL),
+      level,
     };
+    if (level === MAX_LEVEL) {
+      generatedLevel5 += 1;
+    }
   }
+
+  return { generatedLevel5 };
 }
 
 export function computeGravity(grid) {

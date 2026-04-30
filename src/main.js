@@ -2,11 +2,13 @@ import { CANVAS_SIZE } from "./constants.js";
 import { Game } from "./game.js";
 import { wireInput } from "./input.js";
 import { render } from "./render.js";
+import { SpriteStore } from "./sprites.js";
 
 const canvas = document.getElementById("game");
 const hud = document.getElementById("hud");
 const configHud = document.getElementById("config");
 const stepsPill = document.getElementById("stepsPill");
+const level5Pill = document.getElementById("level5Pill");
 const installBtn = document.getElementById("installBtn");
 const networkBadge = document.getElementById("networkBadge");
 const offlineBadge = document.getElementById("offlineBadge");
@@ -41,6 +43,7 @@ let settings = {
 let game = null;
 let inputWired = false;
 let deferredInstallPrompt = null;
+const spriteStore = new SpriteStore();
 
 function applyTheme(theme) {
   document.body.classList.remove("theme-light", "theme-neon");
@@ -173,6 +176,7 @@ function applySettingsFromInputs() {
 
 syncControlsFromSettings();
 blockMobileZoom();
+spriteStore.preloadAll();
 bootGame();
 updateHudText();
 wireInstallPrompt();
@@ -192,13 +196,14 @@ function frame(now) {
   last = now;
   game.update(dt);
   stepsPill.textContent = `Steps: ${game.steps}`;
+  level5Pill.textContent = `L5 generated: ${game.generatedLevel5Count}`;
   if (game.swipeHint && performance.now() <= game.swipeHintUntil) {
     hud.textContent = `${game.swipeHint} action`;
   } else {
     updateHudText();
   }
   configHud.textContent = `View: seed=${settings.seed}, zoom=${settings.zoom.toFixed(2)}, speed=${settings.speed.toFixed(2)}, theme=${settings.theme}`;
-  render(ctx, game);
+  render(ctx, game, spriteStore);
   requestAnimationFrame(frame);
 }
 
